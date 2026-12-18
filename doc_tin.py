@@ -302,6 +302,64 @@ def cham_diem(ds):
         b["nen_doc"] = True
 
 
+# ---------------- DOAN TRICH TU TRANG BAI (doc nhanh khoi mo trang) ----------------
+FILE_CACHE_TRICH = os.path.join(THU_MUC, "bo_nho_trich.json")
+SO_MOI_NHOM = 8  # ngoai tin Nen doc, lay trich doan cho 8 tin moi nhat moi muc
+BO_QUA_P = ("bản quyền", "copyright", "©", "đăng ký nhận", "subscribe", "sign up", "cookie", "advertisement",
+            "quảng cáo", "tải ứng dụng", "theo dõi chúng tôi", "follow us", "đường dây nóng")
+
+
+def trich_doan(url, tom_tat="", toi_da=900):
+    h = tai(url, timeout=12).decode("utf-8", "ignore")
+    h = re.sub(r"(?is)<(script|style|noscript|figure|figcaption|aside|nav|footer|header|form)\b.*?</\1>", " ", h)
+    doan, tong = [], 0
+    for p in re.findall(r"(?is)<p\b[^>]*>(.*?)</p>", h):
+        t = sach(p)
+        if len(t) < 70 or any(k in t.lower() for k in BO_QUA_P):
+            continue
+        if t in doan or (tom_tat and (t[:60] in tom_tat or tom_tat[:60] in t)):
+            continue  # trung voi tom tat da co
+        doan.append(t)
+        tong += len(t)
+        if tong >= toi_da or len(doan) >= 4:
+            break
+    return doan
+
+
+def lay_trich(ds):
+    try:
+        bo_nho = json.load(open(FILE_CACHE_TRICH, encoding="utf-8"))
+    except Exception:
+        bo_nho = {}
+    chon, da = [], set()
+    for b in [x for x in ds if x.get("nen_doc")] + \
+             [x for n in THU_TU_NHOM for x in [y for y in ds if n in y["nhom"]][:SO_MOI_NHOM]]:
+        if b["link"] not in da:
+            da.add(b["link"])
+            chon.append(b)
+
+    def mot_bai(b):
+        if b["link"] not in bo_nho:
+            try:
+                doan = trich_doan(b["link"], "" if b.get("da_dich") else b["tom_tat"])
+            except Exception:
+                return
+            if doan and b["ngoai"]:
+                dich_ra = dich("\n".join(doan))
+                if not dich_ra:
+                    return
+                doan = [unicodedata.normalize("NFC", d.strip()) for d in dich_ra.split("\n") if d.strip()]
+            bo_nho[b["link"]] = doan
+        if bo_nho[b["link"]]:
+            b["trich"] = bo_nho[b["link"]]
+
+    with cf.ThreadPoolExecutor(max_workers=10) as ex:
+        list(ex.map(mot_bai, chon))
+    bo_nho = dict(list(bo_nho.items())[-1500:])
+    json.dump(bo_nho, open(FILE_CACHE_TRICH, "w", encoding="utf-8"), ensure_ascii=False)
+    return sum(1 for b in chon if b.get("trich")), len(chon)
+
+
 def chuan_hoa(t):
     return re.sub(r"[^\w]+", " ", t.lower()).strip()
 
@@ -338,6 +396,9 @@ def chay_tat_ca():
         b["nhom"] = phan_loai(b)
         b["ngay"] = b["ngay"].strftime("%Y-%m-%dT%H:%M") if b["ngay"] else ""
     cham_diem(ket_qua)
+    print("Đang lấy đoạn trích bài viết...")
+    co, tong = lay_trich(ket_qua)
+    print(f"  Có đoạn trích: {co}/{tong} bài")
     return ket_qua, loi
 
 

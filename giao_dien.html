@@ -42,6 +42,10 @@
   .bai a.td { font:700 18px/1.35 "Times New Roman", Times, serif; color:var(--chu); text-decoration:none; }
   .bai a.td:hover { color:var(--nhan); text-decoration:underline; }
   .tt { margin:0; color:#3c3b37; font-size:15px; }
+  .trich { background:#f4faf6; border-left:3px solid var(--m, var(--nhan)); border-radius:4px; padding:6px 12px; }
+  .trich summary { cursor:pointer; font-size:14px; font-weight:600; color:var(--nhan); padding:2px 0; }
+  .trich p { margin:8px 0; font-size:15px; line-height:1.6; color:#2a2f2b; }
+  .trich .xem { display:inline-block; margin:2px 0 4px; font-size:14px; font-weight:600; color:var(--nhan); }
   .goc { font-size:13px; color:var(--phu); font-style:italic; }
   .goc a { color:var(--phu); }
   .rong { grid-column:1/-1; text-align:center; color:var(--phu); padding:60px 0; }
@@ -118,6 +122,11 @@ function ve() {
         ${b.nen_doc ? `<div class="ly">⭐ Nên đọc${b.ly_do && b.ly_do.length ? ": " + esc([...new Set(b.ly_do)].join(" · ")) : ""}</div>` : ""}
         <a class="td" href="${esc(b.link)}" target="_blank" rel="noopener" data-link="${esc(b.link)}">${esc(b.tieu_de)}</a>
         ${b.tom_tat ? `<p class="tt">${esc(b.tom_tat)}</p>` : ""}
+        ${b.trich && b.trich.length ? `<details class="trich" ${nhomChon === NEN_DOC ? "open" : ""}>
+          <summary>📖 Trích đoạn bài viết</summary>
+          ${b.trich.map(p => `<p>${esc(p)}</p>`).join("")}
+          <a class="xem" href="${esc(b.link)}" target="_blank" rel="noopener" data-link="${esc(b.link)}">Đọc toàn bài →</a>
+        </details>` : ""}
         ${b.tieu_de_goc ? `<div class="goc">Bản gốc: <a href="${esc(b.link)}" target="_blank" rel="noopener" data-link="${esc(b.link)}">${esc(b.tieu_de_goc)}</a></div>` : ""}
       </div>
     </article>`).join("") : `<div class="rong">Không có tin nào khớp.</div>`;
