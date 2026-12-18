@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản tin thời sự – chính trị – kinh tế</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bản tin">
+<meta name="theme-color" content="#1b7a3e">
+<meta name="robots" content="noindex"><style>
+  :root { --nen:#eef6f0; --giay:#fff; --chu:#14251a; --phu:#5c6b61; --vien:#d4e6d9; --nhan:#1b7a3e; --nhat:#e3f3e8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--nen); color:var(--chu); font:16px/1.5 "Segoe UI", Arial, sans-serif; }
+  header { background:var(--nhan); color:#fff; padding:18px 24px 0; position:sticky; top:0; z-index:5; box-shadow:0 2px 8px rgba(0,60,25,.15); }
+  header .luc, header label { color:#d3efdc; }
+  input[type=search], select { border-color:transparent !important; }
+  .bai:hover { border-color:#9fd0ae; box-shadow:0 2px 10px rgba(27,122,62,.10); }
+  .dau { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 20px; max-width:1200px; margin:auto; }
+  h1 { margin:0; font:700 26px/1.2 "Times New Roman", Times, serif; }
+  .luc { color:var(--phu); font-size:14px; }
+  .loc { display:flex; flex-wrap:wrap; gap:8px; margin-left:auto; align-items:center; }
+  input[type=search], select { font:inherit; font-size:15px; padding:7px 10px; border:1px solid var(--vien); border-radius:6px; background:#fff; }
+  input[type=search] { width:240px; }
+  label { font-size:14px; color:var(--phu); display:flex; align-items:center; gap:4px; cursor:pointer; }
+  nav { display:flex; gap:8px; overflow-x:auto; max-width:1200px; margin:14px auto 0; padding-bottom:14px; scrollbar-width:none; }
+  nav button { font:inherit; font-size:15px; font-weight:600; border:2px solid var(--m); background:var(--m); color:#fff;
+               padding:6px 14px; border-radius:20px; cursor:pointer; white-space:nowrap; box-shadow:0 2px 4px rgba(0,0,0,.18); }
+  nav button.chon { background:#fff; color:var(--m); border-color:#fff; transform:translateY(-1px); box-shadow:0 3px 8px rgba(0,0,0,.25); }
+  nav .so { font-size:12px; background:rgba(255,255,255,.28); border-radius:10px; padding:1px 7px; margin-left:6px; }
+  nav button.chon .so { background:var(--m); color:#fff; }
+  .bai { border-top:4px solid var(--m, var(--vien)) !important; }
+  main { max-width:1200px; margin:20px auto; padding:0 24px; display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:16px; }
+  .bai { background:var(--giay); border:1px solid var(--vien); border-radius:8px; overflow:hidden; display:flex; flex-direction:column; }
+  .bai.doc { opacity:.55; }
+  .bai img { width:100%; height:170px; object-fit:cover; background:var(--vien); }
+  .than { padding:12px 16px 14px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .meta { font-size:13px; color:var(--phu); display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .bao { font-weight:600; color:var(--chu); }
+  .the { font-size:12px; font-weight:600; background:var(--m); color:#fff; border-radius:10px; padding:1px 8px; }
+  .ly { font-size:13px; font-weight:600; color:#8a5a00; background:#fff6dc; border-radius:4px; padding:2px 8px; align-self:flex-start; }
+  .dich { font-size:12px; background:#e8f0fb; color:#1f4f8f; border-radius:4px; padding:0 6px; }
+  .bai a.td { font:700 18px/1.35 "Times New Roman", Times, serif; color:var(--chu); text-decoration:none; }
+  .bai a.td:hover { color:var(--nhan); text-decoration:underline; }
+  .tt { margin:0; color:#3c3b37; font-size:15px; }
+  .goc { font-size:13px; color:var(--phu); font-style:italic; }
+  .goc a { color:var(--phu); }
+  .rong { grid-column:1/-1; text-align:center; color:var(--phu); padding:60px 0; }
+  footer { max-width:1200px; margin:10px auto 40px; padding:0 24px; color:var(--phu); font-size:13px; }
+  @media (max-width:640px) { header { padding:12px 12px 0; position:relative; } h1 { font-size:22px; } main { padding:0 12px; grid-template-columns:1fr; } input[type=search]{width:100%;} .loc{margin-left:0;width:100%;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="dau">
+    <h1>Bản tin thời sự</h1>
+    <span class="luc" id="luc"></span>
+    <div class="loc">
+      <input type="search" id="tim" placeholder="Tìm trong tiêu đề, tóm tắt…">
+      <select id="bao"><option value="">Tất cả các báo</option></select>
+      <label><input type="checkbox" id="chuaDoc"> Chỉ tin chưa đọc</label>
+    </div>
+  </div>
+  <nav id="nhom"></nav>
+</header>
+<main id="ds"></main>
+<footer id="chan"></footer>
+
+<script>
+const D = /*__DU_LIEU__*/null;
+const DA_DOC = new Set(JSON.parse(localStorage.getItem("daDoc") || "[]"));
+const NEN_DOC = "⭐ Nên đọc";
+const MAU = { [NEN_DOC]:"#e09f00", "Tất cả":"#2e7d4f", "Chính trị":"#d32f2f", "Kinh tế":"#ef6c00",
+  "Luật – Văn bản mới":"#7b1fa2", "Đất đai - BĐS":"#8d6e63", "Pháp luật":"#455a64",
+  "Đồng Nai - Bình Phước":"#00897b", "Thế giới":"#1565c0", "Báo nước ngoài":"#0097a7" };
+const mau = n => MAU[n] || "#2e7d4f";
+let nhomChon = NEN_DOC;
+const $ = id => document.getElementById(id);
+const esc = s => (s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function truoc(ngay) {
+  if (!ngay) return "";
+  const p = (Date.now() - new Date(ngay + ":00+07:00")) / 60000;
+  if (p < 60) return Math.max(1, Math.round(p)) + " phút trước";
+  if (p < 1440) return Math.round(p / 60) + " giờ trước";
+  return Math.round(p / 1440) + " ngày trước";
+}
+
+function thuoc(b, n) {
+  if (n === "Tất cả") return true;
+  if (n === NEN_DOC) return !!b.nen_doc;
+  if (n === "Báo nước ngoài") return b.ngoai;
+  return b.nhom.includes(n);
+}
+
+function veTab() {
+  const ds = [NEN_DOC, "Tất cả", ...D.nhom, "Báo nước ngoài"];
+  $("nhom").innerHTML = ds.map(n => {
+    const so = D.bai.filter(b => thuoc(b, n)).length;
+    return `<button class="${n === nhomChon ? "chon" : ""}" style="--m:${mau(n)}" data-n="${esc(n)}">${esc(n)}<span class="so">${so}</span></button>`;
+  }).join("");
+}
+
+function ve() {
+  const tu = $("tim").value.trim().toLowerCase();
+  const bao = $("bao").value, chuaDoc = $("chuaDoc").checked;
+  const loc = D.bai.filter(b => thuoc(b, nhomChon)
+    && (!bao || b.bao === bao)
+    && (!chuaDoc || !DA_DOC.has(b.link))
+    && (!tu || (b.tieu_de + " " + b.tom_tat + " " + (b.tieu_de_goc || "")).toLowerCase().includes(tu)));
+  if (nhomChon === NEN_DOC) loc.sort((a, b) => b.diem - a.diem);
+  $("ds").innerHTML = loc.length ? loc.map(b => `
+    <article class="bai ${DA_DOC.has(b.link) ? "doc" : ""}" style="--m:${mau(b.nhom[0])}">
+      ${b.anh ? `<img src="${esc(b.anh)}" loading="lazy" alt="" onerror="this.remove()">` : ""}
+      <div class="than">
+        <div class="meta"><span class="bao">${esc(b.bao)}</span>·<span>${truoc(b.ngay)}</span>
+          ${b.nhom.map(n => `<span class="the" style="--m:${mau(n)}">${esc(n)}</span>`).join("")}
+          ${b.da_dich ? `<span class="dich">Dịch máy</span>` : ""}</div>
+        ${b.nen_doc ? `<div class="ly">⭐ Nên đọc${b.ly_do && b.ly_do.length ? ": " + esc([...new Set(b.ly_do)].join(" · ")) : ""}</div>` : ""}
+        <a class="td" href="${esc(b.link)}" target="_blank" rel="noopener" data-link="${esc(b.link)}">${esc(b.tieu_de)}</a>
+        ${b.tom_tat ? `<p class="tt">${esc(b.tom_tat)}</p>` : ""}
+        ${b.tieu_de_goc ? `<div class="goc">Bản gốc: <a href="${esc(b.link)}" target="_blank" rel="noopener" data-link="${esc(b.link)}">${esc(b.tieu_de_goc)}</a></div>` : ""}
+      </div>
+    </article>`).join("") : `<div class="rong">Không có tin nào khớp.</div>`;
+}
+
+if (!D) {
+  document.body.innerHTML = "<p style='padding:40px'>Chưa có dữ liệu. Hãy chạy <b>py doc_tin.py</b> để lấy tin.</p>";
+} else {
+  $("luc").textContent = `Cập nhật lúc ${D.luc} · ${D.bai.length} bài`;
+  [...new Set(D.bai.map(b => b.bao))].sort().forEach(b => $("bao").insertAdjacentHTML("beforeend", `<option>${esc(b)}</option>`));
+  if (D.loi.length) $("chan").textContent = "Nguồn không lấy được lần này: " + D.loi.join("; ");
+  $("nhom").onclick = e => { const n = e.target.closest("button"); if (n) { nhomChon = n.dataset.n; veTab(); ve(); window.scrollTo(0, 0); } };
+  $("ds").onclick = e => { const a = e.target.closest("a[data-link]"); if (a) { DA_DOC.add(a.dataset.link); localStorage.setItem("daDoc", JSON.stringify([...DA_DOC].slice(-3000))); setTimeout(ve, 300); } };
+  ["tim", "bao", "chuaDoc"].forEach(id => $(id).addEventListener("input", ve));
+  veTab(); ve();
+}
+</script>
+</body>
+</html>
