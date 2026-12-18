@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bo_nho_dich.json
+          git add bo_nho_*.json
           git commit -m "Cap nhat bo nho dich" || true
           git push || true
       - uses: actions/configure-pages@v5
